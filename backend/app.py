@@ -1,48 +1,58 @@
-
 import os
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from openai import OpenAI
 from dotenv import load_dotenv
 
 load_dotenv()
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder="templates", static_folder="static")
 CORS(app)
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 @app.route("/")
 def home():
-    return "SISTER_GEN_AI is running! ❤️"
+    return render_template("index.html")
+
+@app.route("/health")
+def health():
+    return jsonify({"status": "ok", "app": "SISTER_GEN_AI"})
 
 @app.route("/chat", methods=["POST"])
 def chat():
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message", "")).strip()
+
+    if not message:
+        return jsonify({"error": "Please enter a message."}), 400
+
+    if len(message) > 4000:
+        return jsonify({"error": "Message is too long. Please keep it under 4000 characters."}), 400
+
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        app.logger.error("OPENAI_API_KEY is not configured.")
+        return jsonify({"error": "AI service is not configured yet. Please check the server settings."}), 503
+
     try:
-        data = request.get_json()
-        message = data.get("message", "").strip()
-
-        if not message:
-            return jsonify({"error": "Message is empty"}), 400
-
+        client = OpenAI(api_key=api_key)
         response = client.responses.create(
             model="gpt-5.5",
             instructions="""
-            You are SISTER_GEN_AI.
-            You are a friendly AI sister.
-            Speak warmly and naturally.
-            Support Telugu and English.
-            Call the user Thammudu when appropriate.
-            Be helpful, honest and respectful.
-            """,
-            input=message
+You are SISTER_GEN_AI, a friendly, helpful AI sister.
+Support both Telugu and English. Reply in the language the user uses;
+if they mix Telugu and English, you may naturally mix both.
+Be warm, clear, respectful, and honest. Call the user Thammudu
+when it feels natural. Explain difficult topics simply.
+Do not claim to be human. If you are unsure, say so.
+""",
+            input=message,
+            max_output_tokens=700
         )
-
         return jsonify({"reply": response.output_text})
 
-    except Exception as e:
+    except Exception:
         app.logger.exception("Chat request failed")
-        return jsonify({"error": "AI service is temporarily unavailable"}), 500
+        return jsonify({"error": "AI service is temporarily unavailable. Please try again shortly."}), 502
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")), debug=False)
