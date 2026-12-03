@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100d1c">
+  <title>SISTER_GEN_AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <div class="brand-name">SISTER_GEN_AI</div>
+          <div class="brand-subtitle">Your Telugu + English AI companion</div>
+        </div>
+      </div>
+      <div class="online-pill"><span class="online-dot"></span> Online</div>
+    </header>
+
+    <main class="main-content">
+      <section class="welcome" id="welcome">
+        <div class="welcome-icon">💜</div>
+        <p class="eyebrow">YOUR AI SISTER</p>
+        <h1>Hey Thammudu! <span>❤️</span></h1>
+        <p class="welcome-copy">నేను SISTER_GEN_AI. తెలుగు లేదా English లో ఏదైనా అడుగు — I'm here to help!</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="నాకు Python నేర్చుకోవడానికి ఒక study plan ఇవ్వు.">📚 Help me study</button>
+          <button class="suggestion" data-prompt="Explain artificial intelligence in simple English and Telugu.">🧠 Explain a topic</button>
+          <button class="suggestion" data-prompt="Give me a creative idea for a project.">💡 Project ideas</button>
+        </div>
+      </section>
+
+      <section class="chat-area" id="chatArea" aria-live="polite" aria-label="Chat messages"></section>
+    </main>
+
+    <footer class="composer-wrap">
+      <form class="composer" id="chatForm">
+        <textarea id="messageInput" rows="1" maxlength="4000" placeholder="Message SISTER_GEN_AI... / మీ మెసేజ్ టైప్ చేయండి" aria-label="Your message"></textarea>
+        <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 19 5l-4 14-3-6-7-1Zm7 1 7-8"/></svg>
+        </button>
+      </form>
+      <p class="disclaimer">SISTER_GEN_AI can make mistakes. Check important information.</p>
+    </footer>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>
